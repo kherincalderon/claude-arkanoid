@@ -11,6 +11,9 @@ const PADDLE = { w: 96, h: 16, speed: 420 }; // speed en px/s
 
 const BALL = { size: 16, vx: 180, vy: -240 }; // velocidad inicial en px/s
 
+const BALL_SPEED = Math.hypot( BALL.vx, BALL.vy ); // px/s, constante tras cada rebote
+const MAX_BOUNCE_ANGLE = Math.PI / 3; // 60° respecto a la vertical (garantiza vy mínimo)
+
 const state = {
   mode: 'ready', // 'ready' | 'playing' | 'gameover' | 'win'
   launchAt: 0,   // timestamp en ms en que la pelota sale sola
@@ -97,6 +100,21 @@ function update( dt ) {
     if ( ball.y < 0 ) {
       ball.y = 0;
       ball.vy = Math.abs( ball.vy );
+    }
+
+    // Paleta: el ángulo depende del punto de impacto
+    const p = state.paddle;
+    const hitsPaddle =
+      ball.vy > 0 &&
+      ball.x + ball.w > p.x && ball.x < p.x + p.w &&
+      ball.y + ball.h > p.y && ball.y + ball.h < p.y + p.h + ball.vy * dt + 1;
+    if ( hitsPaddle ) {
+      const ballCenter = ball.x + ball.w / 2;
+      const offset = Math.max( -1, Math.min( 1, ( ballCenter - ( p.x + p.w / 2 ) ) / ( p.w / 2 ) ) );
+      const angle = offset * MAX_BOUNCE_ANGLE; // 0 = vertical
+      ball.vx = BALL_SPEED * Math.sin( angle );
+      ball.vy = -BALL_SPEED * Math.cos( angle );
+      ball.y = p.y - ball.h;
     }
   }
 }
