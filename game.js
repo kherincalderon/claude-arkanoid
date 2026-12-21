@@ -167,14 +167,17 @@ function update( dt ) {
     if ( ball.x < 0 ) {
       ball.x = 0;
       ball.vx = Math.abs( ball.vx );
+      playSound( 'bounce' );
     } else if ( ball.x + ball.w > CANVAS.width ) {
       ball.x = CANVAS.width - ball.w;
       ball.vx = -Math.abs( ball.vx );
+      playSound( 'bounce' );
     }
     // Techo
     if ( ball.y < 0 ) {
       ball.y = 0;
       ball.vy = Math.abs( ball.vy );
+      playSound( 'bounce' );
     }
 
     // Paleta: el ángulo depende del punto de impacto
@@ -190,6 +193,7 @@ function update( dt ) {
       ball.vx = BALL_SPEED * Math.sin( angle );
       ball.vy = -BALL_SPEED * Math.cos( angle );
       ball.y = p.y - ball.h;
+      playSound( 'bounce' );
     }
 
     // Borde inferior: se pierde una vida y la pelota vuelve a la paleta
