@@ -14,9 +14,41 @@ const BALL = { size: 16, vx: 180, vy: -240 }; // velocidad inicial en px/s
 const BALL_SPEED = Math.hypot( BALL.vx, BALL.vy ); // px/s, constante tras cada rebote
 const MAX_BOUNCE_ANGLE = Math.PI / 3; // 60° respecto a la vertical (garantiza vy mínimo)
 
+const BLOCK_ROWS = [ // de arriba hacia abajo
+  { color: 'gray',    points: 70 },
+  { color: 'red',     points: 60 },
+  { color: 'yellow',  points: 50 },
+  { color: 'cyan',    points: 40 },
+  { color: 'magenta', points: 30 },
+  { color: 'hotpink', points: 20 },
+  { color: 'green',   points: 10 },
+];
+const BLOCK = { w: 56, h: 20, gap: 4, cols: 10, top: 60 };
+
+function createBlocks() {
+  const gridW = BLOCK.cols * BLOCK.w + ( BLOCK.cols - 1 ) * BLOCK.gap;
+  const left = ( CANVAS.width - gridW ) / 2;
+  const blocks = [];
+  BLOCK_ROWS.forEach( ( row, r ) => {
+    for ( let c = 0; c < BLOCK.cols; c++ ) {
+      blocks.push( {
+        x: left + c * ( BLOCK.w + BLOCK.gap ),
+        y: BLOCK.top + r * ( BLOCK.h + BLOCK.gap ),
+        w: BLOCK.w,
+        h: BLOCK.h,
+        color: row.color,
+        points: row.points,
+        alive: true,
+      } );
+    }
+  } );
+  return blocks;
+}
+
 const state = {
   mode: 'ready', // 'ready' | 'playing' | 'gameover' | 'win'
   launchAt: 0,   // timestamp en ms en que la pelota sale sola
+  blocks: createBlocks(),
   ball: { x: 0, y: 0, w: BALL.size, h: BALL.size, vx: 0, vy: 0 },
   paddle: {
     x: ( CANVAS.width - PADDLE.w ) / 2,
@@ -121,6 +153,9 @@ function update( dt ) {
 
 function draw() {
   ctx.clearRect( 0, 0, CANVAS.width, CANVAS.height );
+  for ( const bl of state.blocks ) {
+    if ( bl.alive ) drawSprite( ctx, 'block_' + bl.color, bl.x, bl.y, bl.w, bl.h );
+  }
   const p = state.paddle;
   drawSprite( ctx, 'paddle', p.x, p.y, p.w, p.h );
   const b = state.ball;
