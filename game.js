@@ -222,6 +222,7 @@ function update( dt ) {
     if ( hit ) {
       hit.alive = false;
       state.score += hit.points;
+      playSound( 'brk' );
       if ( state.blocks.every( ( bl ) => !bl.alive ) ) {
         state.mode = 'win';
         return;
