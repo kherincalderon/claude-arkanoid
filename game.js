@@ -9,7 +9,12 @@ const ctx = canvas.getContext( '2d' );
 
 const PADDLE = { w: 96, h: 16, speed: 420 }; // speed en px/s
 
+const BALL = { size: 16, vx: 180, vy: -240 }; // velocidad inicial en px/s
+
 const state = {
+  mode: 'ready', // 'ready' | 'playing' | 'gameover' | 'win'
+  launchAt: 0,   // timestamp en ms en que la pelota sale sola
+  ball: { x: 0, y: 0, w: BALL.size, h: BALL.size, vx: 0, vy: 0 },
   paddle: {
     x: ( CANVAS.width - PADDLE.w ) / 2,
     y: CANVAS.height - 40,
@@ -18,6 +23,21 @@ const state = {
     speed: PADDLE.speed,
   },
 };
+
+// Pega la pelota a la paleta y programa el lanzamiento automático.
+function resetBall() {
+  state.mode = 'ready';
+  state.launchAt = performance.now() + LAUNCH_DELAY;
+  state.ball.vx = 0;
+  state.ball.vy = 0;
+  stickBallToPaddle();
+}
+
+function stickBallToPaddle() {
+  const { ball, paddle } = state;
+  ball.x = paddle.x + ( paddle.w - ball.w ) / 2;
+  ball.y = paddle.y - ball.h;
+}
 
 let lastTime = 0;
 
@@ -52,12 +72,41 @@ function update( dt ) {
   if ( left && !right ) p.x -= p.speed * dt;
   if ( right && !left ) p.x += p.speed * dt;
   clampPaddle();
+
+  const ball = state.ball;
+  if ( state.mode === 'ready' ) {
+    stickBallToPaddle();
+    if ( performance.now() >= state.launchAt ) {
+      state.mode = 'playing';
+      ball.vx = BALL.vx;
+      ball.vy = BALL.vy;
+    }
+  } else if ( state.mode === 'playing' ) {
+    ball.x += ball.vx * dt;
+    ball.y += ball.vy * dt;
+
+    // Paredes izquierda y derecha
+    if ( ball.x < 0 ) {
+      ball.x = 0;
+      ball.vx = Math.abs( ball.vx );
+    } else if ( ball.x + ball.w > CANVAS.width ) {
+      ball.x = CANVAS.width - ball.w;
+      ball.vx = -Math.abs( ball.vx );
+    }
+    // Techo
+    if ( ball.y < 0 ) {
+      ball.y = 0;
+      ball.vy = Math.abs( ball.vy );
+    }
+  }
 }
 
 function draw() {
   ctx.clearRect( 0, 0, CANVAS.width, CANVAS.height );
   const p = state.paddle;
   drawSprite( ctx, 'paddle', p.x, p.y, p.w, p.h );
+  const b = state.ball;
+  drawSprite( ctx, 'ball', b.x, b.y, b.w, b.h );
 }
 
 function loop( now ) {
@@ -70,6 +119,7 @@ function loop( now ) {
 
 // El bucle arranca solo cuando el spritesheet ya cargó.
 loadSpritesheet( () => {
+  resetBall();
   lastTime = performance.now();
   requestAnimationFrame( loop );
 } );
