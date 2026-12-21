@@ -45,8 +45,29 @@ function createBlocks() {
   return blocks;
 }
 
+const SOUND_FILES = {
+  bounce: 'assets/sounds/ball-bounce.mp3',
+  brk:    'assets/sounds/break-sound.mp3',
+};
+
+const sounds = {
+  bounce: new Audio( SOUND_FILES.bounce ),
+  brk:    new Audio( SOUND_FILES.brk ),
+};
+
+// Única puerta de entrada al audio. Nunca debe romper la partida.
+function playSound( name ) {
+  if ( state.muted || !sounds[ name ] ) return;
+  try {
+    // Clonar permite solapar reproducciones sin esperar a que termine la anterior.
+    const p = sounds[ name ].cloneNode().play();
+    if ( p ) p.catch( () => {} );
+  } catch ( e ) { /* audio es un extra: se ignora cualquier fallo */ }
+}
+
 const state = {
   mode: 'ready', // 'ready' | 'playing' | 'gameover' | 'win'
+  muted: false,  // true = no suena nada; se alterna con la tecla M
   score: 0,
   lives: LIVES_START,
   launchAt: 0,   // timestamp en ms en que la pelota sale sola
