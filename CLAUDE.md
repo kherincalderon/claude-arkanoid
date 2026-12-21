@@ -8,16 +8,34 @@ Siempre responde en español en este proyecto.
 
 ## Project state
 
-This is an early-stage Arkanoid/Breakout browser game. So far the repo holds only assets and the spec-driven workflow skills. There is no `index.html`, game code, `package.json`, build, lint or test setup yet, and the directory is not a git repository. Don't invent commands for any of these. Check what exists before assuming.
+El MVP de Arkanoid (spec `01-mvp-arkanoid`, estado Aprobado) está implementado y es jugable en el navegador. El repo es un repositorio git (rama principal `main`). No hay `package.json`, build, lint ni tests: no inventes comandos para ellos. Para probar, abre `index.html` en el navegador (idealmente con un servidor estático desde la raíz del repo). Revisa qué existe antes de asumir.
+
+Archivos principales:
+
+- `index.html`: canvas de 640x480 y carga de scripts con `<script>` (sin módulos ES). Orden: `assets/spritesheet.js` y luego `game.js`.
+- `game.js`: toda la lógica del juego (~270 líneas), sin dependencias.
+- `specs/01-mvp-arkanoid.md`: spec del MVP.
+
+## Arquitectura de `game.js`
+
+- Constantes arriba: `CANVAS`, `PADDLE`, `BALL`, `BALL_SPEED`, `MAX_BOUNCE_ANGLE` (60°), `BLOCK_ROWS` (7 filas, de gray=70 pts a green=10 pts), `BLOCK` (10 columnas), `LIVES_START` (3), `LAUNCH_DELAY` (1000 ms), `MAX_DT` (1/30 s).
+- Un único objeto `state` con `mode` (`ready` | `playing` | `gameover` | `win`), `score`, `lives`, `launchAt`, `blocks`, `ball` y `paddle`.
+- Bucle con `requestAnimationFrame`, `update(dt)` y `draw()`, con `dt` limitado a `MAX_DT`. El bucle arranca solo cuando `loadSpritesheet` termina.
+- Entrada: flechas o A/D y mouse mueven la paleta; Espacio o clic reinician en `gameover`/`win`.
+- La pelota se pega a la paleta en `ready` y sale sola tras `LAUNCH_DELAY`. El ángulo de rebote en la paleta depende del punto de impacto y la velocidad es constante (`BALL_SPEED`).
+- Colisión con bloques: como máximo uno por frame (el de mayor solapamiento); rebota por el eje de menor penetración.
+- HUD de puntaje y vidas, y pantalla final con reinicio (`restartGame`).
+
+Fuera del alcance del MVP (specs futuras): sonidos, animación de explosión, power-ups, varios niveles, menú/pausa, high score y soporte táctil.
 
 ## Workflow: spec-driven development
 
 Features are meant to be built through two project skills (installed from `Klerith/fernando-skills`, pinned in `skills-lock.json`). The real files live in `.agents/skills/`, and `.claude/skills/` holds symlinks to them.
 
-- `/spec <description>` asks clarifying questions, then writes `specs/NN-slug.md` with status `Draft`. It never writes code. `specs/` doesn't exist yet and is created on first use. The skill also seeds `specs/.spec-config.yml`.
+- `/spec <description>` asks clarifying questions, then writes `specs/NN-slug.md` with status `Draft`. It never writes code. `specs/` ya existe (con `01-mvp-arkanoid.md` y `.spec-config.yml`).
 - `/spec-impl <NN-slug>` implements a spec only if its status means "Approved". Only the human changes the status. It creates the branch `spec-NN-slug` and works one plan step at a time, pausing for review after each.
 - `specs/.spec-config.yml` has two flags. `AutoCreateBranch` defaults to true. `AutoCommitSteps` defaults to false, and when true each step is committed as `spec-NN-step-MM`.
-- `/spec-impl` runs `git` commands, so it needs a git repository. Run `git init` first.
+- `/spec-impl` runs `git` commands; el repo ya es un repositorio git.
 - Implement what the spec says. Put changes to the plan into the spec, not into the code.
 - Spec language and wording follow the existing specs (the user may write in Spanish).
 
