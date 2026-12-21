@@ -45,8 +45,29 @@ function createBlocks() {
   return blocks;
 }
 
+const SOUND_FILES = {
+  bounce: 'assets/sounds/ball-bounce.mp3',
+  brk:    'assets/sounds/break-sound.mp3',
+};
+
+const sounds = {
+  bounce: new Audio( SOUND_FILES.bounce ),
+  brk:    new Audio( SOUND_FILES.brk ),
+};
+
+// Única puerta de entrada al audio. Nunca debe romper la partida.
+function playSound( name ) {
+  if ( state.muted || !sounds[ name ] ) return;
+  try {
+    // Clonar permite solapar reproducciones sin esperar a que termine la anterior.
+    const p = sounds[ name ].cloneNode().play();
+    if ( p ) p.catch( () => {} );
+  } catch ( e ) { /* audio es un extra: se ignora cualquier fallo */ }
+}
+
 const state = {
   mode: 'ready', // 'ready' | 'playing' | 'gameover' | 'win'
+  muted: false,  // true = no suena nada; se alterna con la tecla M
   score: 0,
   lives: LIVES_START,
   launchAt: 0,   // timestamp en ms en que la pelota sale sola
@@ -88,6 +109,7 @@ window.addEventListener( 'keydown', ( e ) => {
     if ( isGameEnded() ) restartGame();
   }
   if ( e.code === 'ArrowLeft' || e.code === 'ArrowRight' ) e.preventDefault();
+  if ( e.code === 'KeyM' && !e.repeat ) state.muted = !state.muted;
 } );
 
 window.addEventListener( 'keyup', ( e ) => {
@@ -146,14 +168,17 @@ function update( dt ) {
     if ( ball.x < 0 ) {
       ball.x = 0;
       ball.vx = Math.abs( ball.vx );
+      playSound( 'bounce' );
     } else if ( ball.x + ball.w > CANVAS.width ) {
       ball.x = CANVAS.width - ball.w;
       ball.vx = -Math.abs( ball.vx );
+      playSound( 'bounce' );
     }
     // Techo
     if ( ball.y < 0 ) {
       ball.y = 0;
       ball.vy = Math.abs( ball.vy );
+      playSound( 'bounce' );
     }
 
     // Paleta: el ángulo depende del punto de impacto
@@ -169,6 +194,7 @@ function update( dt ) {
       ball.vx = BALL_SPEED * Math.sin( angle );
       ball.vy = -BALL_SPEED * Math.cos( angle );
       ball.y = p.y - ball.h;
+      playSound( 'bounce' );
     }
 
     // Borde inferior: se pierde una vida y la pelota vuelve a la paleta
@@ -197,6 +223,7 @@ function update( dt ) {
     if ( hit ) {
       hit.alive = false;
       state.score += hit.points;
+      playSound( 'brk' );
       if ( state.blocks.every( ( bl ) => !bl.alive ) ) {
         state.mode = 'win';
         return;
@@ -239,6 +266,8 @@ function drawHUD() {
   ctx.fillText( 'Puntaje: ' + state.score, 12, 12 );
   ctx.textAlign = 'right';
   ctx.fillText( 'Vidas: ' + state.lives, CANVAS.width - 12, 12 );
+  ctx.textAlign = 'center';
+  ctx.fillText( 'Sonido: ' + ( state.muted ? 'OFF' : 'ON' ), CANVAS.width / 2, 12 );
 }
 
 function drawEndScreen() {

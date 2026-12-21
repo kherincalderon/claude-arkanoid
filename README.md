@@ -18,8 +18,9 @@ y visita `http://localhost:8000`.
 | --- | --- |
 | Mover la paleta | Flechas izquierda/derecha, `A`/`D` o el mouse |
 | Reiniciar (Game Over / victoria) | `Espacio` o clic |
+| Silenciar / reactivar el sonido | `M` |
 
-La pelota sale sola 1 segundo después de pegarse a la paleta.
+La pelota sale sola 1 segundo después de pegarse a la paleta. El HUD muestra `Sonido: ON/OFF`; el mute no se guarda al recargar la página.
 
 ## Reglas
 
@@ -36,14 +37,14 @@ game.js               Lógica del juego (estado, bucle, colisiones, HUD)
 assets/
   spritesheet.js      Sprites y funciones de dibujo (script global)
   spritesheet-breakout.png
-  sounds/             Sonidos (aún sin usar)
+  sounds/             Efectos: ball-bounce.mp3 (rebotes) y break-sound.mp3 (bloque roto)
 specs/                Especificaciones del proyecto
 ```
 
 ## Desarrollo con specs
 
-Las funcionalidades se construyen con el flujo spec-driven (`/spec` y `/spec-impl`). El MVP está en `specs/01-mvp-arkanoid.md`.
+Las funcionalidades se construyen con el flujo spec-driven (`/spec` y `/spec-impl`). El MVP está en `specs/01-mvp-arkanoid.md` y los sonidos en `specs/02-sonidos.md`.
 
 ## Pendiente
 
-Sonidos, animación de explosión, power-ups, varios niveles, menú y pausa, high score y soporte táctil.
+Animación de explosión, power-ups, varios niveles, menú y pausa, high score y soporte táctil.

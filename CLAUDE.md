@@ -19,14 +19,15 @@ Archivos principales:
 ## Arquitectura de `game.js`
 
 - Constantes arriba: `CANVAS`, `PADDLE`, `BALL`, `BALL_SPEED`, `MAX_BOUNCE_ANGLE` (60°), `BLOCK_ROWS` (7 filas, de gray=70 pts a green=10 pts), `BLOCK` (10 columnas), `LIVES_START` (3), `LAUNCH_DELAY` (1000 ms), `MAX_DT` (1/30 s).
-- Un único objeto `state` con `mode` (`ready` | `playing` | `gameover` | `win`), `score`, `lives`, `launchAt`, `blocks`, `ball` y `paddle`.
+- Un único objeto `state` con `mode` (`ready` | `playing` | `gameover` | `win`), `muted`, `score`, `lives`, `launchAt`, `blocks`, `ball` y `paddle`.
 - Bucle con `requestAnimationFrame`, `update(dt)` y `draw()`, con `dt` limitado a `MAX_DT`. El bucle arranca solo cuando `loadSpritesheet` termina.
 - Entrada: flechas o A/D y mouse mueven la paleta; Espacio o clic reinician en `gameover`/`win`.
 - La pelota se pega a la paleta en `ready` y sale sola tras `LAUNCH_DELAY`. El ángulo de rebote en la paleta depende del punto de impacto y la velocidad es constante (`BALL_SPEED`).
 - Colisión con bloques: como máximo uno por frame (el de mayor solapamiento); rebota por el eje de menor penetración.
-- HUD de puntaje y vidas, y pantalla final con reinicio (`restartGame`).
+- HUD de puntaje, vidas y estado del sonido (`Sonido: ON/OFF`), y pantalla final con reinicio (`restartGame`).
+- Sonido (spec `02-sonidos`): `SOUND_FILES`, `sounds` y `playSound(name)` (clona el `Audio` para solapar y captura el rechazo de `play()`). `ball-bounce.mp3` suena en paredes, techo y paleta; `break-sound.mp3` al romper un bloque. La tecla `M` alterna `state.muted`, que `restartGame` no reinicia.
 
-Fuera del alcance del MVP (specs futuras): sonidos, animación de explosión, power-ups, varios niveles, menú/pausa, high score y soporte táctil.
+Fuera del alcance por ahora (specs futuras): sonidos de vida perdida/Game Over/victoria, música, volumen, animación de explosión, power-ups, varios niveles, menú/pausa, high score y soporte táctil.
 
 ## Workflow: spec-driven development
 
