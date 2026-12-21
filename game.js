@@ -109,6 +109,7 @@ window.addEventListener( 'keydown', ( e ) => {
     if ( isGameEnded() ) restartGame();
   }
   if ( e.code === 'ArrowLeft' || e.code === 'ArrowRight' ) e.preventDefault();
+  if ( e.code === 'KeyM' && !e.repeat ) state.muted = !state.muted;
 } );
 
 window.addEventListener( 'keyup', ( e ) => {
@@ -265,6 +266,8 @@ function drawHUD() {
   ctx.fillText( 'Puntaje: ' + state.score, 12, 12 );
   ctx.textAlign = 'right';
   ctx.fillText( 'Vidas: ' + state.lives, CANVAS.width - 12, 12 );
+  ctx.textAlign = 'center';
+  ctx.fillText( 'Sonido: ' + ( state.muted ? 'OFF' : 'ON' ), CANVAS.width / 2, 12 );
 }
 
 function drawEndScreen() {
