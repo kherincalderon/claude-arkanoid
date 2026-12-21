@@ -48,6 +48,7 @@ function createBlocks() {
 const state = {
   mode: 'ready', // 'ready' | 'playing' | 'gameover' | 'win'
   score: 0,
+  lives: LIVES_START,
   launchAt: 0,   // timestamp en ms en que la pelota sale sola
   blocks: createBlocks(),
   ball: { x: 0, y: 0, w: BALL.size, h: BALL.size, vx: 0, vy: 0 },
@@ -150,6 +151,13 @@ function update( dt ) {
       ball.y = p.y - ball.h;
     }
 
+    // Borde inferior: se pierde una vida y la pelota vuelve a la paleta
+    if ( ball.y > CANVAS.height ) {
+      state.lives = Math.max( 0, state.lives - 1 );
+      resetBall();
+      return;
+    }
+
     // Bloques: como máximo uno por frame; se elige el de mayor solapamiento
     let hit = null;
     let hitArea = 0;
@@ -187,10 +195,21 @@ function draw() {
   for ( const bl of state.blocks ) {
     if ( bl.alive ) drawSprite( ctx, 'block_' + bl.color, bl.x, bl.y, bl.w, bl.h );
   }
+  drawHUD();
   const p = state.paddle;
   drawSprite( ctx, 'paddle', p.x, p.y, p.w, p.h );
   const b = state.ball;
   drawSprite( ctx, 'ball', b.x, b.y, b.w, b.h );
+}
+
+function drawHUD() {
+  ctx.fillStyle = '#fff';
+  ctx.font = '16px monospace';
+  ctx.textBaseline = 'top';
+  ctx.textAlign = 'left';
+  ctx.fillText( 'Puntaje: ' + state.score, 12, 12 );
+  ctx.textAlign = 'right';
+  ctx.fillText( 'Vidas: ' + state.lives, CANVAS.width - 12, 12 );
 }
 
 function loop( now ) {
