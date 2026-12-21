@@ -47,6 +47,7 @@ function createBlocks() {
 
 const state = {
   mode: 'ready', // 'ready' | 'playing' | 'gameover' | 'win'
+  score: 0,
   launchAt: 0,   // timestamp en ms en que la pelota sale sola
   blocks: createBlocks(),
   ball: { x: 0, y: 0, w: BALL.size, h: BALL.size, vx: 0, vy: 0 },
@@ -147,6 +148,36 @@ function update( dt ) {
       ball.vx = BALL_SPEED * Math.sin( angle );
       ball.vy = -BALL_SPEED * Math.cos( angle );
       ball.y = p.y - ball.h;
+    }
+
+    // Bloques: como máximo uno por frame; se elige el de mayor solapamiento
+    let hit = null;
+    let hitArea = 0;
+    for ( const bl of state.blocks ) {
+      if ( !bl.alive ) continue;
+      const ox = Math.min( ball.x + ball.w, bl.x + bl.w ) - Math.max( ball.x, bl.x );
+      const oy = Math.min( ball.y + ball.h, bl.y + bl.h ) - Math.max( ball.y, bl.y );
+      if ( ox > 0 && oy > 0 && ox * oy > hitArea ) {
+        hit = bl;
+        hitArea = ox * oy;
+      }
+    }
+    if ( hit ) {
+      hit.alive = false;
+      state.score += hit.points;
+
+      // Rebote por el eje de menor penetración
+      const ox = Math.min( ball.x + ball.w, hit.x + hit.w ) - Math.max( ball.x, hit.x );
+      const oy = Math.min( ball.y + ball.h, hit.y + hit.h ) - Math.max( ball.y, hit.y );
+      if ( ox < oy ) {
+        const fromLeft = ball.x + ball.w / 2 < hit.x + hit.w / 2;
+        ball.x += fromLeft ? -ox : ox;
+        ball.vx = fromLeft ? -Math.abs( ball.vx ) : Math.abs( ball.vx );
+      } else {
+        const fromTop = ball.y + ball.h / 2 < hit.y + hit.h / 2;
+        ball.y += fromTop ? -oy : oy;
+        ball.vy = fromTop ? -Math.abs( ball.vy ) : Math.abs( ball.vy );
+      }
     }
   }
 }
