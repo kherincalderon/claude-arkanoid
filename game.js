@@ -83,6 +83,10 @@ const keys = {};
 
 window.addEventListener( 'keydown', ( e ) => {
   keys[ e.code ] = true;
+  if ( e.code === 'Space' ) {
+    e.preventDefault();
+    if ( isGameEnded() ) restartGame();
+  }
   if ( e.code === 'ArrowLeft' || e.code === 'ArrowRight' ) e.preventDefault();
 } );
 
@@ -95,6 +99,22 @@ canvas.addEventListener( 'mousemove', ( e ) => {
   const mouseX = ( e.clientX - rect.left ) * ( CANVAS.width / rect.width );
   state.paddle.x = mouseX - state.paddle.w / 2;
   clampPaddle();
+} );
+
+// Reinicia puntaje, vidas y bloques.
+function restartGame() {
+  state.score = 0;
+  state.lives = LIVES_START;
+  state.blocks = createBlocks();
+  resetBall();
+}
+
+function isGameEnded() {
+  return state.mode === 'gameover' || state.mode === 'win';
+}
+
+canvas.addEventListener( 'click', () => {
+  if ( isGameEnded() ) restartGame();
 } );
 
 function clampPaddle() {
@@ -153,8 +173,12 @@ function update( dt ) {
 
     // Borde inferior: se pierde una vida y la pelota vuelve a la paleta
     if ( ball.y > CANVAS.height ) {
-      state.lives = Math.max( 0, state.lives - 1 );
-      resetBall();
+      state.lives--;
+      if ( state.lives <= 0 ) {
+        state.mode = 'gameover';
+      } else {
+        resetBall();
+      }
       return;
     }
 
@@ -173,6 +197,10 @@ function update( dt ) {
     if ( hit ) {
       hit.alive = false;
       state.score += hit.points;
+      if ( state.blocks.every( ( bl ) => !bl.alive ) ) {
+        state.mode = 'win';
+        return;
+      }
 
       // Rebote por el eje de menor penetración
       const ox = Math.min( ball.x + ball.w, hit.x + hit.w ) - Math.max( ball.x, hit.x );
@@ -200,6 +228,7 @@ function draw() {
   drawSprite( ctx, 'paddle', p.x, p.y, p.w, p.h );
   const b = state.ball;
   drawSprite( ctx, 'ball', b.x, b.y, b.w, b.h );
+  if ( isGameEnded() ) drawEndScreen();
 }
 
 function drawHUD() {
@@ -210,6 +239,21 @@ function drawHUD() {
   ctx.fillText( 'Puntaje: ' + state.score, 12, 12 );
   ctx.textAlign = 'right';
   ctx.fillText( 'Vidas: ' + state.lives, CANVAS.width - 12, 12 );
+}
+
+function drawEndScreen() {
+  const win = state.mode === 'win';
+  ctx.fillStyle = 'rgba(0, 0, 0, 0.75)';
+  ctx.fillRect( 0, 0, CANVAS.width, CANVAS.height );
+  ctx.fillStyle = '#fff';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.font = 'bold 48px monospace';
+  ctx.fillText( win ? '¡VICTORIA!' : 'GAME OVER', CANVAS.width / 2, CANVAS.height / 2 - 40 );
+  ctx.font = '24px monospace';
+  ctx.fillText( 'Puntaje final: ' + state.score, CANVAS.width / 2, CANVAS.height / 2 + 10 );
+  ctx.font = '16px monospace';
+  ctx.fillText( 'Espacio o clic para reiniciar', CANVAS.width / 2, CANVAS.height / 2 + 50 );
 }
 
 function loop( now ) {
